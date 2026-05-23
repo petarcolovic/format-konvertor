@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konvertor formata podataka — široki → dugački</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f7f5f0;
+    --surface:  #ffffff;
+    --border:   #e2ddd5;
+    --border2:  #ccc8be;
+    --text:     #1a1916;
+    --muted:    #6b6860;
+    --accent:   #1d4e89;
+    --accent-l: #e8f0fb;
+    --accent-t: #1d4e89;
+    --success:  #1a6b3c;
+    --success-l:#e6f4ed;
+    --mono:     'JetBrains Mono', monospace;
+    --serif:    'Source Serif 4', Georgia, serif;
+    --radius:   6px;
+    --radius-lg:10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:       #131210;
+      --surface:  #1e1c19;
+      --border:   #302e2a;
+      --border2:  #45423d;
+      --text:     #eae8e3;
+      --muted:    #908d87;
+      --accent:   #5b8fd4;
+      --accent-l: #1a2a40;
+      --accent-t: #93bef0;
+      --success:  #4caf77;
+      --success-l:#0f2a1c;
+    }
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: var(--serif); font-size: 16px; line-height: 1.65; }
+
+  body { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+  header { margin-bottom: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+  header .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+  header h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; color: var(--text); }
+  header p { margin-top: .75rem; font-size: .95rem; color: var(--muted); max-width: 60ch; font-weight: 300; }
+
+  .step-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .6rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .section { margin-bottom: 2.5rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: var(--surface);
+  }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent-l); }
+  .upload-zone svg { display: block; margin: 0 auto .75rem; opacity: .4; }
+  .upload-zone p { font-size: .9rem; color: var(--muted); }
+  .upload-zone strong { color: var(--accent); font-weight: 500; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1rem; }
+
+  button {
+    font-family: var(--serif);
+    font-size: .875rem;
+    font-weight: 400;
+    padding: .5rem 1.1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+    line-height: 1;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { opacity: .88; color: #fff; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+
+  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  @media(max-width:560px){ .cfg-grid { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: .8rem; color: var(--muted); font-family: var(--mono); letter-spacing: .04em; margin-bottom: 5px; }
+
+  select, input[type=text] {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: .85rem;
+    padding: .45rem .7rem;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  select:focus, input[type=text]:focus { border-color: var(--accent); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: .78rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent-t); }
+  .tag.sel { background: var(--accent-l); border-color: var(--accent); color: var(--accent-t); font-weight: 500; }
+
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media(max-width:640px){ .preview-grid { grid-template-columns: 1fr; } }
+
+  .preview-head { font-size: .8rem; color: var(--muted); font-family: var(--mono); margin-bottom: .5rem; }
+
+  .tbl-wrap { overflow-x: auto; border-radius: var(--radius); }
+  table { border-collapse: collapse; font-size: .8rem; font-family: var(--mono); width: 100%; min-width: 260px; }
+  th { background: var(--bg); padding: 6px 10px; text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; font-size: .75rem; }
+  td { padding: 5px 10px; border-bottom: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+  td.hi { background: var(--accent-l); color: var(--accent-t); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+
+  .stat-row { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 600; font-family: var(--mono); color: var(--accent); }
+  .stat-lbl { font-size: .75rem; color: var(--muted); font-family: var(--mono); }
+
+  .info-box {
+    background: var(--accent-l);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: .85rem 1.1rem;
+    font-size: .88rem;
+    color: var(--accent-t);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  .hidden { display: none !important; }
+
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--muted); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Alat za pripremu podataka &mdash; longitudinalna istraživanja</div>
+  <h1>Konvertor formata podataka</h1>
+  <p>Transformacija iz <strong>širokog</strong> u <strong>dugački</strong> format — neophodan korak pre primene mešovitih modela (LMM/GLMM) i srodnih analiza ponovljenih merenja.</p>
+</header>
+
+<div class="section">
+  <div class="step-label">Korak 1 &mdash; Učitaj podatke</div>
+
+  <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileIn').click()" role="button" tabindex="0" aria-label="Klikni ili prevuci CSV fajl">
+    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+    </svg>
+    <p>Prevuci CSV fajl ovde ili <strong>klikni za odabir</strong></p>
+    <p style="font-size:.8rem;margin-top:.3rem">Podržani format: CSV sa zaglavljem (header)</p>
+  </div>
+  <input type="file" id="fileIn" accept=".csv" style="display:none">
+
+  <div class="btn-row">
+    <button onclick="loadDemo()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .03 2.798-1.414 2.798H4.213c-1.444 0-2.414-1.798-1.414-2.798L4 15.298"/></svg>
+      Učitaj demo podatke
+    </button>
+    <span id="fname" style="font-size:.85rem;color:var(--muted);align-self:center;font-family:var(--mono)"></span>
+  </div>
+</div>
+
+<div id="step2" class="hidden">
+
+<hr class="divider">
+
+<div class="section">
+  <div class="step-label">Korak 2 &mdash; Konfiguriši transformaciju</div>
+
+  <div class="info-box" id="infoBox"></div>
+
+  <div class="card">
+    <div class="cfg-grid">
+      <div>
+        <label for="selId">Kolona identifikatora ispitanika (ID)</label>
+        <select id="selId"></select>
+      </div>
+      <div>
+        <label for="varName">Naziv kolone "varijabla" (u dugačkom formatu)</label>
+        <input type="text" id="varName" value="varijabla">
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="valName">Naziv kolone "vrednost" (u dugačkom formatu)</label>
+        <input type="text" id="valName" value="vrednost">
+      </div>
+    </div>
+
+    <label>Kolone za transformaciju &mdash; klikni da označiš (plave = izabrane)</label>
+    <div class="tags" id="tagWrap"></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="section">
+  <div class="step-label">Korak 3 &mdash; Pregled transformacije</div>
+
+  <div class="preview-grid">
+    <div>
+      <div class="preview-head">Široki format (original)</div>
+      <div class="card tbl-wrap" id="widePreview"></div>
+    </div>
+    <div>
+      <div class="preview-head">Dugački format (transformisano)</div>
+      <div class="card tbl-wrap" id="longPreview"></div>
+    </div>
+  </div>
+
+  <div class="stat-row" id="statRow" style="display:none">
+    <div class="stat">
+      <div class="stat-num" id="sN">—</div>
+      <div class="stat-lbl">ispitanika</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="sK">—</div>
+      <div class="stat-lbl">merenja po ispitaniku</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="sTotal">—</div>
+      <div class="stat-lbl">redova u dugačkom formatu</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="section">
+  <div class="step-label">Korak 4 &mdash; Preuzmi rezultat</div>
+  <div class="btn-row">
+    <button class="primary" id="dlBtn" onclick="downloadCSV()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+      Preuzmi dugački CSV
+    </button>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  Alat ne šalje podatke na server &mdash; sve operacije odvijaju se lokalno u pregledaču.
+  Prilog uz poglavlje o modelima s mešovitim efektima (LMM/GLMM).
+</footer>
+
+<script>
+let raw = [], headers = [], selectedCols = new Set();
+
+const demoData = [
+  {ID:"P001", starost:45, pol:"M", HbA1c_0:7.2, HbA1c_3:6.9, HbA1c_6:6.5, HbA1c_12:6.3},
+  {ID:"P002", starost:52, pol:"Ž", HbA1c_0:8.1, HbA1c_3:7.8, HbA1c_6:7.4, HbA1c_12:7.1},
+  {ID:"P003", starost:38, pol:"M", HbA1c_0:6.8, HbA1c_3:6.6, HbA1c_6:6.4, HbA1c_12:6.2},
+  {ID:"P004", starost:61, pol:"Ž", HbA1c_0:9.0, HbA1c_3:8.5, HbA1c_6:8.0, HbA1c_12:7.6},
+  {ID:"P005", starost:47, pol:"M", HbA1c_0:7.5, HbA1c_3:7.1, HbA1c_6:6.8, HbA1c_12:6.5},
+  {ID:"P006", starost:55, pol:"Ž", HbA1c_0:8.8, HbA1c_3:8.3, HbA1c_6:7.9, HbA1c_12:7.5},
+];
+
+function loadDemo() {
+  raw = demoData;
+  headers = Object.keys(demoData[0]);
+  document.getElementById('fname').textContent = 'demo_HbA1c_pracenje.csv';
+  initStep2();
+  selectedCols = new Set(['HbA1c_0','HbA1c_3','HbA1c_6','HbA1c_12']);
+  document.getElementById('varName').value = 'vreme_meseci';
+  document.getElementById('valName').value = 'HbA1c';
+  renderTags();
+  updatePreviews();
+}
+
+document.getElementById('fileIn').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('fname').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const lines = ev.target.result.split('\n').filter(l => l.trim());
+    headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+    raw = lines.slice(1).map(line => {
+      const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = vals[i] !== undefined ? (isNaN(vals[i]) || vals[i] === '' ? vals[i] : Number(vals[i])) : '';
+      });
+      return obj;
+    }).filter(r => Object.values(r).some(v => v !== ''));
+    initStep2();
+  };
+  reader.readAsText(file);
+});
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = 'var(--accent)'; });
+dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.csv')) {
+    document.getElementById('fname').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const lines = ev.target.result.split('\n').filter(l => l.trim());
+      headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      raw = lines.slice(1).map(line => {
+        const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = isNaN(vals[i]) || vals[i] === '' ? vals[i] : Number(vals[i]); });
+        return obj;
+      }).filter(r => Object.values(r).some(v => v !== ''));
+      initStep2();
+    };
+    reader.readAsText(file);
+  }
+});
+dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('fileIn').click(); });
+
+function initStep2() {
+  document.getElementById('step2').classList.remove('hidden');
+  const sel = document.getElementById('selId');
+  sel.innerHTML = headers.map(h => `<option value="${h}">${h}</option>`).join('');
+  selectedCols = new Set();
+  sel.addEventListener('change', () => { selectedCols.delete(sel.value); renderTags(); updatePreviews(); });
+  updateInfoBox();
+  renderTags();
+}
+
+function updateInfoBox() {
+  const n = raw.length;
+  document.getElementById('infoBox').innerHTML =
+    `Učitano <strong>${n} ispitanika</strong> sa <strong>${headers.length} kolona</strong>. ` +
+    `Označi kolone koje predstavljaju ponovljena merenja (npr. vrednosti u različitim vremenskim tačkama). ` +
+    `Ostale kolone (demografski podaci, fiksne karakteristike) biće automatski zadržane u svakom redu.`;
+}
+
+function renderTags() {
+  const idCol = document.getElementById('selId').value;
+  document.getElementById('tagWrap').innerHTML = headers
+    .filter(h => h !== idCol)
+    .map(h => `<span class="tag${selectedCols.has(h) ? ' sel' : ''}" onclick="toggleCol('${h}')" role="checkbox" aria-checked="${selectedCols.has(h)}" tabindex="0">${h}</span>`)
+    .join('');
+  document.querySelectorAll('.tag').forEach(t => {
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCol(t.textContent); } });
+  });
+  updatePreviews();
+}
+
+function toggleCol(h) {
+  selectedCols.has(h) ? selectedCols.delete(h) : selectedCols.add(h);
+  renderTags();
+}
+
+function renderTable(data, highlightCols = []) {
+  if (!data.length) return '<p style="font-size:.85rem;color:var(--muted);padding:.5rem 0">Nema podataka za prikaz.</p>';
+  const cols = Object.keys(data[0]);
+  const th = cols.map(c => `<th>${c}</th>`).join('');
+  const preview = data.slice(0, 6);
+  const rows = preview.map(row => {
+    const tds = cols.map(c => {
+      const cls = highlightCols.includes(c) ? ' class="hi"' : '';
+      return `<td${cls}>${row[c] !== undefined && row[c] !== null ? row[c] : ''}</td>`;
+    }).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+  const more = data.length > 6 ? `<tr><td colspan="${cols.length}" style="color:var(--muted);font-size:.75rem;padding:5px 10px">… još ${data.length - 6} redova</td></tr>` : '';
+  return `<table><thead><tr>${th}</tr></thead><tbody>${rows}${more}</tbody></table>`;
+}
+
+function toLong() {
+  const idCol = document.getElementById('selId').value;
+  const varName = document.getElementById('varName').value || 'varijabla';
+  const valName = document.getElementById('valName').value || 'vrednost';
+  const fixedCols = headers.filter(h => h !== idCol && !selectedCols.has(h));
+  const result = [];
+  raw.forEach(row => {
+    selectedCols.forEach(col => {
+      const newRow = { [idCol]: row[idCol] };
+      fixedCols.forEach(f => newRow[f] = row[f]);
+      newRow[varName] = col;
+      newRow[valName] = row[col];
+      result.push(newRow);
+    });
+  });
+  return result;
+}
+
+function updatePreviews() {
+  document.getElementById('widePreview').innerHTML = renderTable(raw, [...selectedCols]);
+  const long = toLong();
+  const varName = document.getElementById('varName').value || 'varijabla';
+  const valName = document.getElementById('valName').value || 'vrednost';
+  document.getElementById('longPreview').innerHTML = renderTable(long, [varName, valName]);
+
+  const statRow = document.getElementById('statRow');
+  if (long.length > 0 && selectedCols.size > 0) {
+    statRow.style.display = 'flex';
+    document.getElementById('sN').textContent = raw.length;
+    document.getElementById('sK').textContent = selectedCols.size;
+    document.getElementById('sTotal').textContent = long.length;
+  } else {
+    statRow.style.display = 'none';
+  }
+}
+
+['varName', 'valName'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updatePreviews);
+});
+
+function downloadCSV() {
+  const long = toLong();
+  if (!long.length) { alert('Nema podataka za preuzimanje. Označi kolone za transformaciju.'); return; }
+  const cols = Object.keys(long[0]);
+  const lines = [
+    cols.join(','),
+    ...long.map(r => cols.map(c => {
+      const v = r[c] !== undefined ? String(r[c]) : '';
+      return v.includes(',') || v.includes('"') || v.includes('\n') ? `"${v.replace(/"/g, '""')}"` : v;
+    }).join(','))
+  ];
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dugacki_format.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
